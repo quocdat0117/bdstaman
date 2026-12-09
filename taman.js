@@ -1,4 +1,32 @@
 const byId = id => document.getElementById(id);
+if (byId('nextPhoto')) {
+  const track = document.querySelector('.track');
+  function movePhoto(step) {
+    const index = Math.round(track.scrollLeft / track.clientWidth);
+    const next = (index + step + track.children.length) % track.children.length;
+    track.scrollTo({left: next * track.clientWidth, behavior: 'smooth'});
+  }
+  byId('backPhoto').onclick = () => movePhoto(-1);
+  byId('nextPhoto').onclick = () => movePhoto(1);
+  const checks = [...document.querySelectorAll('.checklist input')];
+  const key = 'tamAnVisit:' + location.pathname;
+  let previous = [];
+  try { previous = JSON.parse(localStorage.getItem(key) || '[]'); } catch {}
+  function update() {
+    const state = checks.map(input => input.checked);
+    byId('progress').textContent = 'Đã kiểm tra ' + state.filter(Boolean).length + '/' + checks.length;
+    try { localStorage.setItem(key, JSON.stringify(state)); } catch {}
+  }
+  checks.forEach((input,i) => {
+    input.checked = Boolean(previous[i]);
+    input.onchange = update;
+  });
+  byId('clearChecks').onclick = () => {
+    checks.forEach(input => input.checked = false);
+    update();
+  };
+  update();
+}
 byId('draft').onsubmit = event => {
   event.preventDefault();
   const data = new FormData(event.currentTarget);
